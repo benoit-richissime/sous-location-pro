@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quiz Sous-Location Pro | Richissime</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#F7F5F0;color:#111827;min-height:100vh;padding:0 0 60px}
+.screen{display:none;padding:20px 16px}
+.screen.active{display:block}
+
+.intro-hero{background:linear-gradient(145deg,#1A1A1A 0%,#2C1A06 100%);border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:20px;color:#fff}
+.richissime-logo{width:72px;height:72px;border-radius:50%;display:block;margin:0 auto 14px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.level-badge{display:inline-block;background:rgba(255,255,255,.1);border:1.5px solid rgba(200,168,75,.6);color:#C8A84B;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:12px}
+.intro-hero h1{font-size:22px;font-weight:700;margin-bottom:6px;color:#fff}
+.intro-hero p{font-size:14px;opacity:.7;line-height:1.5}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #E5E7EB;padding:14px 8px;text-align:center}
+.stat-n{font-size:22px;font-weight:700;color:#1A1A1A}
+.stat-l{font-size:11px;color:#6B7280;margin-top:3px;line-height:1.3}
+
+.start-btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#C8A84B,#A0782A);color:#fff;font-size:17px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;letter-spacing:.2px;box-shadow:0 4px 14px rgba(200,168,75,.35)}
+.start-btn:active{opacity:.9}
+
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.q-counter{font-size:13px;color:#6B7280;font-weight:500}
+.q-score{font-size:13px;font-weight:700;color:#A0782A;background:#FDF3DC;padding:4px 12px;border-radius:20px}
+.bar-track{height:6px;background:#E5E7EB;border-radius:3px;margin-bottom:20px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#C8A84B,#A0782A);border-radius:3px;transition:width .4s ease}
+.q-card{background:#fff;border-radius:16px;border:1px solid #E5E7EB;padding:20px;margin-bottom:14px}
+.cat-pill{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.q-text{font-size:17px;font-weight:600;color:#111827;line-height:1.5}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:2px solid #E5E7EB;border-radius:12px;background:#fff;color:#111827;font-size:15px;line-height:1.45;text-align:left;cursor:pointer;width:100%;-webkit-appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .1s,background .1s}
+.opt:active{background:#F3F4F6}
+.letter{min-width:28px;height:28px;border-radius:50%;background:#F3F4F6;color:#374151;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s}
+.opt.correct{border-color:#16A34A;background:#F0FDF4}
+.opt.correct .letter{background:#16A34A;color:#fff}
+.opt.wrong{border-color:#DC2626;background:#FEF2F2}
+.opt.wrong .letter{background:#DC2626;color:#fff}
+.opt.reveal{border-color:#16A34A;background:#F0FDF4}
+.opt.reveal .letter{background:#16A34A;color:#fff}
+.opt.dim{opacity:.35;cursor:default}
+
+.feedback{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.7;display:none}
+.feedback.ok{background:#F0FDF4;border-left:4px solid #16A34A;color:#14532D;border-radius:0 12px 12px 0}
+.feedback.ko{background:#FEF2F2;border-left:4px solid #DC2626;color:#7F1D1D;border-radius:0 12px 12px 0}
+.fb-head{font-weight:700;font-size:15px;display:block;margin-bottom:5px}
+
+.next-btn{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,#1A1A1A,#2C1A06);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:none;margin-top:14px;-webkit-appearance:none;touch-action:manipulation}
+.next-btn:active{opacity:.85}
+
+.result-hero{background:linear-gradient(145deg,#1A1A1A 0%,#2C1A06 100%);border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:20px;color:#fff}
+.result-logo{width:48px;height:48px;border-radius:50%;display:block;margin:0 auto 12px}
+.result-pct{font-size:72px;font-weight:800;line-height:1;color:#C8A84B}
+.result-pct span{font-size:32px;font-weight:600;opacity:.7;color:#fff}
+.result-sub{font-size:14px;opacity:.7;margin-top:6px}
+.grade-box{border-radius:14px;padding:16px 18px;margin-bottom:20px;border-left:4px solid #ccc}
+.grade-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.grade-desc{font-size:14px;line-height:1.5}
+
+.section-lbl{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.8px;margin:20px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.cat-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px}
+.cat-name{font-size:12px;color:#6B7280;margin-bottom:6px;line-height:1.3}
+.cat-sc{font-size:20px;font-weight:700;color:#1A1A1A}
+.cat-pct{font-size:12px;color:#9CA3AF;font-weight:400}
+.mini-bar{height:4px;background:#E5E7EB;border-radius:2px;margin-top:8px;overflow:hidden}
+.mini-fill{height:100%;border-radius:2px}
+
+.wrong-block{margin-bottom:8px}
+.wrong-item{padding:14px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;margin-bottom:8px}
+.wrong-cat{font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.wrong-q{font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;line-height:1.4}
+.wrong-exp{font-size:13px;color:#6B7280;font-style:italic;line-height:1.5}
+
+.btn-row{display:flex;gap:10px;margin-top:4px}
+.btn-again{flex:1;padding:15px;border:2px solid #E5E7EB;border-radius:12px;background:#fff;color:#374151;font-size:15px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation}
+.btn-again:active{background:#F3F4F6}
+</style>
+</head>
+<body>
+
+<div id="s-intro" class="screen active">
+  <div class="intro-hero">
+    <img class="richissime-logo" src="data:image/png;base64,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" alt="Richissime">
+    <div class="level-badge">💼 Sous-Location Pro</div>
+    <h1>Quiz SLP</h1>
+    <p>Lancement, rentabilité, négociation et scaling en sous-location professionnelle</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-n">25</div><div class="stat-l">Questions</div></div>
+    <div class="stat-card"><div class="stat-n">6</div><div class="stat-l">Thèmes</div></div>
+    <div class="stat-card"><div class="stat-n">~12'</div><div class="stat-l">Durée</div></div>
+  </div>
+  <button class="start-btn" id="start-btn">Commencer le quiz →</button>
+</div>
+
+<div id="s-quiz" class="screen">
+  <div class="q-header">
+    <span class="q-counter" id="q-counter">1 / 25</span>
+    <span class="q-score" id="q-score">0 pt</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+  <div class="q-card">
+    <div id="cat-zone"></div>
+    <p class="q-text" id="q-text"></p>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div class="feedback" id="feedback">
+    <span class="fb-head" id="fb-head"></span>
+    <span id="fb-body"></span>
+  </div>
+  <button class="next-btn" id="next-btn">–</button>
+</div>
+
+<div id="s-results" class="screen">
+  <div class="result-hero">
+    <img class="result-logo" src="data:image/png;base64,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" alt="Richissime">
+    <div class="result-pct" id="r-pct">–<span>%</span></div>
+    <div class="result-sub" id="r-sub"></div>
+  </div>
+  <div class="grade-box" id="grade-box">
+    <div class="grade-title" id="g-title"></div>
+    <div class="grade-desc" id="g-desc"></div>
+  </div>
+  <div class="section-lbl">Par thème</div>
+  <div class="grid2" id="breakdown"></div>
+  <div id="wrongs"></div>
+  <div class="btn-row">
+    <button class="btn-again" id="again-btn">🔄 Recommencer</button>
+  </div>
+</div>
+
+<script>
+var L=["A","B","C","D"];
+var BC={
+  "Lancement":"#C8A84B",
+  "Prospection":"#16A34A",
+  "Négociation":"#2563EB",
+  "Rentabilité":"#7C3AED",
+  "Exploitation":"#DB2777",
+  "Scaling & Légal":"#0D9488"
+};
+var Q=[
+  // LANCEMENT
+  {cat:"Lancement",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quel type de bien est le plus recommandé pour lancer une SLP rentable rapidement ?",
+   o:["Un studio en hypercentre de Paris","Un T3/T4 ou une maison dans une ville moyenne","Une chambre chez l'habitant","Un local commercial reconverti"],a:1,
+   e:"Les grands biens (T3/T4/maisons) permettent d'accueillir 6 à 8 personnes, souffrent de moins de concurrence que les studios, et génèrent un CA bien supérieur au loyer. C'est la cible idéale pour un premier lancement."},
+
+  {cat:"Lancement",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quelle est la 'règle des 10 nuits' pour valider un projet de SLP avant de signer ?",
+   o:["10 nuits doivent couvrir les travaux de rénovation","Le prix de 10 nuitées nettes doit couvrir le loyer mensuel du propriétaire","Le bien doit être loué au moins 10 nuits par mois pour être rentable","Les 10 premières nuits doivent être offertes pour obtenir des avis"],a:1,
+   e:"Calcul mental simple : prix de 10 nuitées nettes = loyer. Ensuite 2-3 nuits paient les charges fixes (eau, élec, internet). Tout ce qui est loué à partir de la 13e nuit constitue votre cashflow pur. Objectif minimum : 500€ net/mois/bien."},
+
+  {cat:"Lancement",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quelle est l'astuce pour ne pas payer de loyer le premier mois et préserver sa trésorerie au lancement ?",
+   o:["Signer un bail différé de 3 mois","Négocier une franchise de loyer pour installer le mobilier + paiement à terme échu","Payer le loyer avec les premières réservations Airbnb","Utiliser le dépôt de garantie comme trésorerie de départ"],a:1,
+   e:"Négociez 1 mois de franchise (loyer offert pour installer le mobilier) + paiement à terme échu (en fin de mois). Dès le bail signé, ouvrez le calendrier Airbnb pour capter des réservations qui paieront le premier loyer avant même qu'il soit dû."},
+
+  {cat:"Lancement",col:"#FDF8EC",tc:"#A0782A",
+   q:"Faut-il créer sa société AVANT ou APRÈS avoir trouvé un bien en SLP ?",
+   o:["Après, pour ne pas payer des frais inutiles","Avant ou pendant la prospection, pour avoir un SIRET/Kbis qui rassure le propriétaire","Cela n'a aucune importance","Uniquement si le loyer dépasse 1 000€/mois"],a:1,
+   e:"Avoir un SIRET et un Kbis rassure immédiatement le propriétaire qui peut vérifier votre existence légale. Les délais du Greffe peuvent atteindre 3 mois. N'attendez pas l'opportunité pour créer la structure. Code NAF recommandé : 6820B ou 5520Z."},
+
+  {cat:"Lancement",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quel type de ville faut-il cibler en priorité pour une première SLP, et pourquoi ?",
+   o:["Paris ou Lyon, pour maximiser le prix à la nuitée","Une ville de 30 000 à 100 000 habitants proche d'une métropole ou d'une zone industrielle","Un village touristique isolé","Une ville étudiante uniquement"],a:1,
+   e:"Les villes moyennes offrent des loyers bas, une concurrence faible et une forte demande professionnelle (ouvriers, cadres en déplacement). Évitez les villages isolés (<10 000 habitants) sans atout : taux d'occupation proche de zéro en janvier-mars, ce qui détruit la trésorerie."},
+
+  // PROSPECTION
+  {cat:"Prospection",col:"#DCFCE7",tc:"#15803D",
+   q:"Quelle est la méthode la plus efficace pour trouver des propriétaires acceptant la SLP sur LeBonCoin ?",
+   o:["Chercher des annonces mentionnant explicitement 'sous-location autorisée'","Cibler les annonces en ligne depuis plus d'un mois et appeler directement plutôt qu'écrire","Attendre que les propriétaires vous contactent via Google","Poster des annonces de recherche de bien"],a:1,
+   e:"Les annonces qui traînent depuis 1 mois+ signalent un propriétaire qui perd de l'argent et sera très réceptif à une offre de loyer garanti. Appelez directement plutôt qu'écrire : la réactivité fait la différence. Objectif : 10 contacts/jour minimum."},
+
+  {cat:"Prospection",col:"#DCFCE7",tc:"#15803D",
+   q:"Quelle astuce de 'fausse annonce' permet de valider la demande locative AVANT de signer un bien ?",
+   o:["Publier le bien sur Airbnb 48h avant la signature du bail","Créer une fausse annonce LeBonCoin avec les photos du bien visité pour mesurer les demandes","Demander l'avis d'une agence immobilière locale","Appeler la mairie pour connaître le taux d'occupation du secteur"],a:1,
+   e:"Mettez une fausse annonce (avec les photos du bien visité) sur LeBonCoin pendant quelques jours. Si personne ne répond, ne signez pas. C'est le meilleur test de marché gratuit avant tout engagement."},
+
+  {cat:"Prospection",col:"#DCFCE7",tc:"#15803D",
+   q:"Quel hack permet d'obtenir les vraies données de marché (taux d'occupation réel, prix nuitée) d'une ville avant de se lancer ?",
+   o:["Se fier uniquement aux données AirDNA","Appeler 2-3 conciergeries locales en se faisant passer pour un propriétaire partant à l'étranger","Consulter les statistiques de la mairie","Regarder les prix affichés sur Airbnb"],a:1,
+   e:"Appelez 2-3 conciergeries locales en vous présentant comme un propriétaire cherchant à confier son bien. Demandez leurs estimations de revenus et taux d'occupation : vous obtenez des données terrain bien plus fiables que les estimations algorithmiques d'AirDNA."},
+
+  {cat:"Prospection",col:"#DCFCE7",tc:"#15803D",
+   q:"Quel outil de visibilité permet aux propriétaires de vous trouver directement en ligne ?",
+   o:["Un profil LinkedIn","Une fiche Google My Business au nom de 'Conciergerie [Votre Ville]'","Un compte Instagram","Une annonce sur PAP.fr"],a:1,
+   e:"Une fiche Google My Business intitulée 'Conciergerie [Votre Ville]' attire les propriétaires fatigués de la gestion classique ou ayant des vacances locatives. Ils vous contactent directement, inverssant le rapport de prospection."},
+
+  // NÉGOCIATION
+  {cat:"Négociation",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Comment répondre à l'objection classique d'un propriétaire : 'Vous vous faites de l'argent sur mon dos' ?",
+   o:["Lui proposer de partager les bénéfices en 50/50","Lui démontrer la sécurité : loyer garanti à date fixe, bien nettoyé 2-3x/semaine, pas de trêve hivernale","Réduire votre loyer pour le rassurer","Lui montrer vos revenus Airbnb actuels"],a:1,
+   e:"Répondez par la sécurité, pas par la rentabilité. Vos 3 arguments : 1) Loyer payé tous les mois à date fixe. 2) Logement nettoyé professionnellement 2-3x/semaine. 3) Pas de trêve hivernale : si la société fait défaut, le bail est rompu immédiatement — bien plus protecteur qu'un locataire classique."},
+
+  {cat:"Négociation",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Quel type de bail devez-vous absolument signer avec le propriétaire pour une SLP ?",
+   o:["Bail d'habitation meublé classique","Bail commercial dérogatoire (3 ans max)","Bail Civil","Bail mobilité"],a:2,
+   e:"Le Bail Civil est le seul adapté à la SLP. Le bail d'habitation est illégal pour la sous-location commerciale. Le bail commercial dérogatoire est limité à 3 ans. Le Bail Civil n'a pas de limite de temps et offre une flexibilité totale de rédaction entre professionnels."},
+
+  {cat:"Négociation",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Que devez-vous impérativement demander lors de la négociation pour préserver votre trésorerie de départ ?",
+   o:["Un loyer réduit de 30% par rapport au marché","Zéro caution (ou un chèque non encaissé) + paiement à terme échu","Un accès gratuit aux parties communes","Un bail d'une durée minimum de 5 ans"],a:1,
+   e:"La caution immobilise inutilement votre trésorerie. Négociez soit zéro caution, soit un chèque de garantie symbolique non encaissé. Le paiement à terme échu (en fin de mois) vous permet d'encaisser les réservations avant de payer le loyer — c'est un avantage de trésorerie majeur."},
+
+  {cat:"Négociation",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Quel terme faut-il éviter d'utiliser avec un propriétaire lors de la présentation de votre activité ?",
+   o:["Location courte durée","Sous-location","Loyer garanti","Conciergerie"],a:1,
+   e:"Ne dites jamais 'sous-location'. Présentez votre activité comme une solution de 'loyer garanti' pour loger des cadres, professionnels en déplacement ou touristes. Cela repositionne la conversation sur la sécurité et le service, pas sur votre marge."},
+
+  // RENTABILITÉ
+  {cat:"Rentabilité",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quel est le ratio minimum CA/loyer pour qu'une SLP soit rentable et viable ?",
+   o:["CA = 1,5x le loyer","CA = 2x le loyer","CA = 3x le loyer","CA = 5x le loyer"],a:2,
+   e:"Le CA mensuel doit représenter idéalement 3x le loyer pour absorber toutes les charges (énergie, abonnements, assurance, CFE) et dégager un cashflow positif. Un ratio de 2,5x est acceptable mais fragile. En dessous, le projet ne résiste pas aux aléas."},
+
+  {cat:"Rentabilité",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Comment fixer votre prix sur les plateformes pour que les commissions soient payées par le voyageur et non par vous ?",
+   o:["Réduire vos charges fixes pour absorber les commissions","Utiliser un multiplicateur de prix dans le Channel Manager (+15-20%) pour que le voyageur paie la commission","Négocier un tarif préférentiel avec Airbnb","Baisser votre loyer au propriétaire"],a:1,
+   e:"Dans votre Channel Manager, fixez le prix net que vous souhaitez recevoir (ex: 100€). Appliquez ensuite un multiplicateur : +15-20% pour Airbnb, +17-21% pour Booking. C'est le voyageur qui paie intégralement la commission de la plateforme, votre cashflow est préservé."},
+
+  {cat:"Rentabilité",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Sur quelle donnée faut-il se baser pour estimer ses revenus LCD, sur AirDNA ou PriceLabs ?",
+   o:["Le prix affiché maximum sur Airbnb","Le prix moyen affiché par les concurrents","L'ADR (Average Daily Rate) — le prix réellement payé","Le revenu annuel médian des top loueurs"],a:2,
+   e:"L'ADR (prix réellement encaissé en moyenne) est la seule donnée fiable. Le prix affiché ne tient pas compte des promotions, réductions de dernière minute et offres long séjour. Formule : CA estimé = ADR x nombre de nuits louées (taux d'occupation)."},
+
+  {cat:"Rentabilité",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Comment gérer les frais de ménage pour ne pas amputer votre rentabilité ?",
+   o:["Offrir le ménage pour attirer plus de voyageurs","Facturer un forfait ménage légèrement supérieur au coût réel pour absorber les commissions et consommables","Faire le ménage vous-même pour économiser","Inclure le ménage dans le prix de la nuit sans le facturer à part"],a:1,
+   e:"Si votre prestataire vous facture 40€ (ménage + blanchisserie), facturez 50-60€ sur les plateformes. Cela absorbe les 15% de commission qu'Airbnb prend sur les frais de ménage, ainsi que les consommables (café, papier toilette, produits d'accueil)."},
+
+  {cat:"Rentabilité",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quel équipement atypique peut justifier une nuitée 50 à 100€ plus chère que la concurrence ?",
+   o:["Une télévision 4K dans chaque chambre","Un jacuzzi, vidéoprojecteur, billard ou décoration très thématisée","Un service de conciergerie 24h/24","Un parking privé couvert"],a:1,
+   e:"Les équipements différenciants (jacuzzi, vidéoprojecteur, billard, thématisation forte) créent une offre sans concurrence directe. Cet investissement unique justifie un prix à la nuitée 50-100€ supérieur à la moyenne, ce qui augmente directement le cashflow net sans hausse du loyer."},
+
+  // EXPLOITATION
+  {cat:"Exploitation",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Quelle est l'erreur de couchage la plus courante qui garantit de mauvais avis voyageurs ?",
+   o:["Mettre des lits doubles au lieu de simples","Acheter un BZ ou clic-clac bas de gamme au lieu d'un vrai canapé convertible avec matelas épais","Ne pas mettre de couette","Installer des lits superposés"],a:1,
+   e:"Le confort du sommeil est le critère n°1 des voyageurs. Un BZ ou clic-clac bas de gamme garantit des avis catastrophiques. Investissez dans un vrai canapé convertible avec matelas épais (~1 000€). C'est non-négociable pour maintenir une note au-dessus de 4,8."},
+
+  {cat:"Exploitation",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Pourquoi ne faut-il JAMAIS opérer en SLP sans Channel Manager dès le premier bien ?",
+   o:["C'est obligatoire légalement","Sans synchronisation, vous risquez des doubles réservations (double-booking) qui entraînent pénalités et suppression de compte","Airbnb exige un Channel Manager pour les pros","C'est uniquement utile à partir de 3 biens"],a:1,
+   e:"Sans Channel Manager (SuperHôte, Smoobu), vos calendriers Airbnb et Booking ne sont pas synchronisés. Le risque de double-booking est constant : pénalités financières, annulation forcée d'un voyageur, et suppression potentielle de votre compte. À partir du 1er bien, c'est indispensable."},
+
+  {cat:"Exploitation",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Quel hack simple permet d'augmenter la visibilité de votre annonce Airbnb en période creuse ?",
+   o:["Baisser votre prix de base","Changer l'ordre de vos photos et modifier un mot du titre ou de la description chaque jour","Désactiver la réservation instantanée","Supprimer et recréer votre annonce"],a:1,
+   e:"L'algorithme Airbnb favorise les annonces 'vivantes'. Changez l'ordre des photos, modifiez un mot du titre ou de la description chaque jour en période creuse. Demandez aussi à votre entourage de mettre l'annonce en 'Favoris' pour booste l'algorithme."},
+
+  {cat:"Exploitation",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Que faire en cas de micro-incident (ex: un équipement cassé) pour éviter un mauvais avis voyageur ?",
+   o:["Rembourser 30€ au voyageur","Faire livrer une boîte de chocolats ou des glaces par votre prestataire","Ne rien faire et espérer qu'il ne commente pas","Contacter Airbnb pour qu'il retire le futur avis"],a:1,
+   e:"Un remboursement de 30€ est perçu comme ridicule. Une attention physique (chocolats, glaces) livrée par votre prestataire a un impact psychologique bien supérieur : la considération sauve la note et coûte moins cher. Ne répondez jamais en premier à l'avis d'un incident."},
+
+  {cat:"Exploitation",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Comment éviter les frais de taxe de séjour sur Booking sans complexité comptable ?",
+   o:["Déclarer le bien comme résidence principale","Augmenter vos tarifs de 3% sur Booking via le Channel Manager pour absorber la taxe de séjour","Refuser les réservations Booking","Demander à Booking de la collecter automatiquement"],a:1,
+   e:"Contrairement à Airbnb qui collecte automatiquement la taxe de séjour, sur Booking c'est souvent à vous de la collecter et reverser à la commune. Le hack : augmentez vos tarifs de 3% sur Booking via votre Channel Manager pour absorber cette charge sans friction comptable."},
+
+  // SCALING & LÉGAL
+  {cat:"Scaling & Légal",col:"#CCFBF1",tc:"#0F766E",
+   q:"À partir de combien de biens le modèle SLP devient-il vraiment viable et rentable ?",
+   o:["Dès le premier bien","À partir de 2 biens","À partir de 4 biens environ","À partir de 10 biens"],a:2,
+   e:"Le modèle SLP n'est vraiment viable qu'à partir de 4 biens environ. En dessous, le cashflow net est insuffisant pour justifier le temps de gestion. C'est pourquoi il faut câbler dès le 1er bien un écosystème entièrement automatisé (Channel Manager, serrures connectées, ménage délégué) pour pouvoir scaler rapidement."},
+
+  {cat:"Scaling & Légal",col:"#CCFBF1",tc:"#0F766E",
+   q:"Quelle est la meilleure stratégie pour trouver rapidement un 2e puis un 3e bien en SLP ?",
+   o:["Relancer la prospection LeBonCoin depuis zéro","Demander au premier propriétaire satisfait s'il possède d'autres biens ou connaît d'autres investisseurs","Cibler des agences immobilières","Passer une annonce dans les journaux locaux"],a:1,
+   e:"Un propriétaire satisfait est votre meilleur commercial. S'il est multipropriétaire, il vous confiera naturellement le reste de son parc. De plus, gérer plusieurs biens dans le même immeuble ou la même rue permet de mutualiser le ménage et réduire les coûts opérationnels."},
+
+  {cat:"Scaling & Légal",col:"#CCFBF1",tc:"#0F766E",
+   q:"Quels sont les deux éléments légaux obligatoires avant de publier une annonce de meublé de tourisme ?",
+   o:["Une assurance habitation et un bail signé","Un numéro d'enregistrement mairie (formulaire CERFA) et une clause explicite de sous-location dans le bail civil","Un statut LMP et une autorisation préfectorale","Un agrément Airbnb et un extrait Kbis de moins de 3 mois"],a:1,
+   e:"1) Le bail civil doit impérativement contenir une clause autorisant expressément la sous-location. 2) Vous devez remplir le CERFA en mairie pour obtenir un numéro d'enregistrement obligatoire sur toutes vos annonces. Sans ces deux éléments, vous opérez illégalement."}
+];
+
+var order,cur,score,answered,catS,wrongs;
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});document.getElementById(id).classList.add("active");window.scrollTo(0,0);}
+function shuffle(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function init(){order=shuffle(Q.map(function(_,i){return i;}));cur=0;score=0;answered=false;wrongs=[];catS={};Q.forEach(function(q){if(!catS[q.cat])catS[q.cat]={c:0,t:0};catS[q.cat].t++;});show("s-quiz");renderQ();}
+function renderQ(){var q=Q[order[cur]];var pct=Math.round(cur/Q.length*100);document.getElementById("bar").style.width=pct+"%";document.getElementById("q-counter").textContent=(cur+1)+" / "+Q.length;document.getElementById("q-score").textContent=score+" pt"+(score>1?"s":"");document.getElementById("cat-zone").innerHTML='<span class="cat-pill" style="background:'+q.col+';color:'+q.tc+';">'+esc(q.cat)+'</span>';document.getElementById("q-text").textContent=q.q;var sh=shuffle(q.o.map(function(o,i){return{t:o,i:i};}));var ci=-1;sh.forEach(function(o,i){if(o.i===q.a)ci=i;});var html="";sh.forEach(function(o,i){html+='<button class="opt" data-i="'+i+'" data-c="'+ci+'" data-qi="'+order[cur]+'" type="button"><span class="letter">'+L[i]+'</span><span>'+esc(o.t)+'</span></button>';});document.getElementById("opts").innerHTML=html;document.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",pick);});var fb=document.getElementById("feedback");fb.style.display="none";fb.className="feedback";document.getElementById("next-btn").style.display="none";answered=false;}
+function pick(){if(answered)return;answered=true;var chosen=parseInt(this.getAttribute("data-i"));var corr=parseInt(this.getAttribute("data-c"));var qi=parseInt(this.getAttribute("data-qi"));var q=Q[qi];var ok=(chosen===corr);document.querySelectorAll(".opt").forEach(function(b){b.removeEventListener("click",pick);var idx=parseInt(b.getAttribute("data-i"));if(idx===chosen&&ok)b.className="opt correct";else if(idx===chosen&&!ok)b.className="opt wrong";else if(idx===corr&&!ok)b.className="opt reveal";else b.className="opt dim";});if(ok){score++;catS[q.cat].c++;}else{wrongs.push({cat:q.cat,q:q.q,e:q.e});}document.getElementById("q-score").textContent=score+" pt"+(score>1?"s":"");var fb=document.getElementById("feedback");document.getElementById("fb-head").textContent=ok?"✓ Bonne réponse !":"✗ Mauvaise réponse";document.getElementById("fb-body").textContent=q.e;fb.className="feedback "+(ok?"ok":"ko");fb.style.display="block";var nb=document.getElementById("next-btn");nb.textContent=(cur+1<Q.length)?"Question suivante →":"Voir les résultats →";nb.style.display="block";}
+function nextQ(){cur++;if(cur<Q.length){renderQ();window.scrollTo(0,0);}else showResults();}
+function showResults(){show("s-results");var pct=Math.round(score/Q.length*100);document.getElementById("r-pct").innerHTML=pct+'<span>%</span>';document.getElementById("r-sub").textContent=score+" bonne"+(score>1?"s":"")+" réponse"+(score>1?"s":"")+" sur "+Q.length;var g,d,bg,tc,bl;if(pct>=85){g="🏆 Expert SLP — Niveau opérateur confirmé";d="Maîtrise totale du référentiel. Vous êtes prêt à lancer et scaler votre activité de sous-location professionnelle.";bg="#F0FDF4";tc="#14532D";bl="#16A34A";}else if(pct>=70){g="⭐ Avancé — Quelques points à consolider";d="Bonne base opérationnelle. Revoyez les thèmes des questions ratées avant de vous lancer.";bg="#FDF8EC";tc="#78350F";bl="#C8A84B";}else if(pct>=50){g:"◆ Intermédiaire — Formation à approfondir";d:"Des lacunes sur certains modules. Relire le référentiel SLP avant tout lancement.";bg:"#FFFBEB";tc:"#78350F";bl:"#D97706";}else{g:"Débutant — Relire le référentiel complet";d:"Revoir l'intégralité du module SLP avant toute action terrain.";bg:"#FEF2F2";tc:"#7F1D1D";bl:"#DC2626";}var gb=document.getElementById("grade-box");gb.style.background=bg;gb.style.borderLeftColor=bl;document.getElementById("g-title").style.color=tc;document.getElementById("g-title").textContent=g;document.getElementById("g-desc").style.color=tc;document.getElementById("g-desc").textContent=d;var bd="";Object.keys(catS).forEach(function(k){var v=catS[k],p=Math.round(v.c/v.t*100),bc=BC[k]||"#6B7280";bd+='<div class="cat-card"><div class="cat-name">'+esc(k)+'</div><div class="cat-sc">'+v.c+'/'+v.t+' <span class="cat-pct">('+p+'%)</span></div><div class="mini-bar"><div class="mini-fill" style="width:'+p+'%;background:'+bc+'"></div></div></div>';});document.getElementById("breakdown").innerHTML=bd;var wz=document.getElementById("wrongs");if(wrongs.length){var h='<div class="section-lbl">À retravailler ('+wrongs.length+')</div><div class="wrong-block">';wrongs.forEach(function(w){h+='<div class="wrong-item"><div class="wrong-cat">'+esc(w.cat)+'</div><div class="wrong-q">'+esc(w.q)+'</div><div class="wrong-exp">'+esc(w.e)+'</div></div>';});h+='</div>';wz.innerHTML=h;}else{wz.innerHTML='<p style="text-align:center;padding:16px;color:#C8A84B;font-weight:700;">Score parfait — Niveau SLP Expert validé !</p>';}}
+document.getElementById("start-btn").addEventListener("click",init);
+document.getElementById("next-btn").addEventListener("click",nextQ);
+document.getElementById("again-btn").addEventListener("click",function(){show("s-intro");});
+</script>
+</body>
+</html>
